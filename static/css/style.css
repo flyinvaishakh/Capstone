@@ -1356,3 +1356,203 @@ img {
 .activity-textarea:focus {
     border-color: var(--accent-primary);
 }
+
+
+/* ==========================================
+   17. ANALYTICS DASHBOARD (Iteration 4)
+   ========================================== */
+.dashboard-page { padding-top: var(--space-2xl); }
+
+.dashboard-stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--space-lg);
+    margin-bottom: var(--space-2xl);
+}
+
+.dash-card {
+    background: var(--bg-card);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    text-align: center;
+    transition: all var(--transition-base);
+}
+
+.dash-card:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    box-shadow: var(--shadow-glow);
+}
+
+.dash-card-icon { font-size: 1.8rem; margin-bottom: var(--space-sm); }
+
+.dash-card-value {
+    font-size: var(--font-size-2xl);
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.dash-card-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-top: var(--space-xs);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xl);
+    margin-bottom: var(--space-xl);
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+.dashboard-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    margin-bottom: var(--space-xl);
+}
+
+.panel-title {
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    margin-bottom: var(--space-lg);
+    color: var(--accent-tertiary);
+}
+
+.session-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--surface-border);
+}
+
+.session-row:last-child { border-bottom: none; }
+
+.session-lesson {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    display: block;
+}
+
+.session-user {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+}
+
+.session-time {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    margin-right: var(--space-sm);
+}
+
+.status-badge {
+    font-size: var(--font-size-xs);
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+
+.status-badge.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+}
+
+.status-badge.ended {
+    background: rgba(107, 114, 128, 0.1);
+    color: var(--text-muted);
+}
+
+.interaction-bar-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    margin-bottom: var(--space-sm);
+}
+
+.bar-label {
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    min-width: 120px;
+    text-align: right;
+}
+
+.bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--bg-tertiary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: var(--gradient-primary);
+    border-radius: 4px;
+    min-width: 4px;
+    transition: width 0.5s ease;
+}
+
+.bar-count {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    min-width: 50px;
+}
+
+.empty-message {
+    color: var(--text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+    padding: var(--space-xl);
+}
+
+/* Privacy Panel */
+.privacy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-lg);
+}
+
+.privacy-item {
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+}
+
+.privacy-item-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.privacy-icon { font-size: 1.2rem; }
+
+.privacy-label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+}
+
+.privacy-value {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+    margin-bottom: var(--space-sm);
+}
+
+.privacy-value.status-active { color: var(--success); }
+
+.privacy-desc {
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+    line-height: 1.5;
+}

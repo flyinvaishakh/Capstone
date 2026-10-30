@@ -61,11 +61,12 @@ def create_app():
         seed_sample_data(app.config['DATABASE_PATH'])
 
     # Register our route Blueprints
-    # This connects the URL patterns defined in pages.py and api.py
     from routes.pages import pages_bp
     from routes.api import api_bp
+    from routes.dashboard import dashboard_bp
     app.register_blueprint(pages_bp)
     app.register_blueprint(api_bp)
+    app.register_blueprint(dashboard_bp)
 
     return app
 

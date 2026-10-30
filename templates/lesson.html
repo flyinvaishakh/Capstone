@@ -147,7 +147,8 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- Load the behavior tracker (this is the core of Iteration 1) -->
+<!-- Load the behavior tracker (Iteration 1) and adaptation engine (Iteration 3) -->
 <script src="{{ url_for('static', filename='js/behavior-tracker.js') }}"></script>
+<script src="{{ url_for('static', filename='js/adaptation-engine.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 {% endblock %}

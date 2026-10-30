@@ -219,3 +219,108 @@ def get_lessons(course_id):
     ).fetchall()
     db.close()
     return jsonify([dict(l) for l in lessons])
+
+
+# ═══════════════════════════════════════════════════════
+#  ML PREDICTION ENDPOINT (Added in Iteration 2)
+# ═══════════════════════════════════════════════════════
+
+# Global model instance (loaded once when server starts)
+_attention_model = None
+
+
+def _get_model():
+    """
+    Lazy-load the ML model.
+
+    WHY LAZY-LOAD?
+    We don't want to load the model when the module is imported
+    (that would slow down startup). Instead, we load it the first
+    time someone makes a prediction request.
+
+    The model is loaded from a .pkl file created during training.
+    """
+    global _attention_model
+    if _attention_model is None:
+        import os
+        from ml.attention_model import AttentionModel
+        model_path = os.path.join(os.path.dirname(__file__), '..', 'data', 'attention_model.pkl')
+        if os.path.exists(model_path):
+            _attention_model = AttentionModel()
+            _attention_model.load(model_path)
+        else:
+            print("WARNING: ML model not found. Run 'python ml/attention_model.py' to train.")
+            _attention_model = AttentionModel()  # Untrained model (returns 'unknown')
+    return _attention_model
+
+
+@api_bp.route('/predict', methods=['POST'])
+def predict_attention():
+    """
+    Predict the learner's attention state from recent interaction data.
+
+    THIS IS THE REAL-TIME ML PREDICTION ENDPOINT.
+
+    The frontend sends recent interaction events, we extract features
+    from them, and the ML model predicts the attention state.
+
+    === REQUEST FORMAT ===
+    {
+        "session_id": 42,
+        "events": [... recent events ...]
+    }
+
+    === RESPONSE FORMAT ===
+    {
+        "state": "engaged" | "drifting" | "disengaged",
+        "confidence": 0.85,
+        "probabilities": {
+            "engaged": 0.85,
+            "drifting": 0.10,
+            "disengaged": 0.05
+        }
+    }
+    """
+    data = request.get_json()
+    if not data or 'events' not in data:
+        return jsonify({'error': 'Missing events data'}), 400
+
+    events = data['events']
+
+    # Extract features from the events
+    from ml.feature_extractor import FeatureExtractor
+    extractor = FeatureExtractor()
+    features = extractor.extract_features(events)
+
+    # Get prediction from the ML model
+    model = _get_model()
+    prediction = model.predict(features)
+
+    return jsonify(prediction)
+
+
+@api_bp.route('/model/info', methods=['GET'])
+def model_info():
+    """
+    Get information about the trained ML model.
+
+    Returns accuracy, feature importances, and per-class metrics.
+    Useful for the analytics dashboard and for presenting to teachers.
+    """
+    model = _get_model()
+
+    if not model.is_trained:
+        return jsonify({
+            'trained': False,
+            'message': 'Model not yet trained'
+        })
+
+    return jsonify({
+        'trained': True,
+        'accuracy': model.accuracy,
+        'feature_importances': model.feature_importances,
+        'class_report': model.class_report,
+        'n_trees': model.n_trees,
+        'max_depth': model.max_depth,
+    })
+

@@ -79,6 +79,9 @@ class BehaviorTracker {
         this.maxScrollDepth = 0;                 // Deepest point the user has scrolled to
         this.startTime = Date.now();             // When the session started
         this.totalEventsSent = 0;                // Running count of events sent to server
+        this.attentionState = 'unknown';         // Current ML-predicted attention state
+        this.attentionConfidence = 0;            // How confident the ML model is
+        this.recentEvents = [];                  // Events for ML prediction window
 
         // ─── Mouse Tracking State ───
         this.lastMouseX = 0;                     // Previous mouse X position
@@ -116,6 +119,12 @@ class BehaviorTracker {
         this.batchSenderInterval = setInterval(() => {
             this.sendBatch();
         }, this.batchInterval);
+
+        // Start the ML prediction cycle (every 10 seconds)
+        // We wait a bit before starting so we have enough data
+        this.predictionInterval = setInterval(() => {
+            this.requestPrediction();
+        }, 10000);
 
         // Start the dashboard updater (updates UI stats every second)
         this.dashboardInterval = setInterval(() => {
@@ -413,11 +422,18 @@ class BehaviorTracker {
      * @param {object} data - Event-specific data
      */
     addEvent(type, data) {
-        this.eventBuffer.push({
+        const event = {
             type: type,
             data: data,
-            timestamp: new Date().toISOString(),  // ISO format: "2026-10-30T23:01:08.000Z"
-        });
+            timestamp: new Date().toISOString(),
+        };
+        this.eventBuffer.push(event);
+
+        // Also keep in recentEvents for ML prediction (last 60 seconds worth)
+        this.recentEvents.push(event);
+        if (this.recentEvents.length > 200) {
+            this.recentEvents = this.recentEvents.slice(-200);
+        }
     }
 
     /**
@@ -501,6 +517,75 @@ class BehaviorTracker {
     }
 
     // ═══════════════════════════════════════════════════════════
+    //  ML PREDICTION (Added in Iteration 2)
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * Request an attention prediction from the ML model.
+     *
+     * Every 10 seconds, we send our recent events to the /api/predict
+     * endpoint. The server extracts features and the ML model predicts
+     * whether the learner is engaged, drifting, or disengaged.
+     *
+     * The result updates the attention indicator in the navbar and sidebar.
+     */
+    async requestPrediction() {
+        if (this.recentEvents.length < 5) return; // Need enough data
+
+        try {
+            const response = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: this.sessionId,
+                    events: this.recentEvents.slice(-100) // Send last 100 events
+                })
+            });
+
+            if (response.ok) {
+                const prediction = await response.json();
+                this.attentionState = prediction.state;
+                this.attentionConfidence = prediction.confidence;
+                this.updateAttentionUI(prediction);
+                console.log(`[ML] Attention: ${prediction.state} (${(prediction.confidence * 100).toFixed(0)}%)`);
+            }
+        } catch (error) {
+            console.error('Prediction error:', error);
+        }
+    }
+
+    /**
+     * Update the attention indicator UI based on ML prediction.
+     *
+     * Colors:
+     *   Green  = Engaged (keep going!)
+     *   Yellow = Drifting (might need intervention soon)
+     *   Red    = Disengaged (intervene now!)
+     */
+    updateAttentionUI(prediction) {
+        const stateConfig = {
+            'engaged':    { color: 'var(--success)', emoji: 'Engaged',    dotColor: '#10b981' },
+            'drifting':   { color: 'var(--warning)', emoji: 'Drifting',   dotColor: '#f59e0b' },
+            'disengaged': { color: 'var(--danger)',  emoji: 'Disengaged', dotColor: '#ef4444' },
+            'unknown':    { color: 'var(--info)',    emoji: 'Analyzing',  dotColor: '#3b82f6' },
+        };
+
+        const config = stateConfig[prediction.state] || stateConfig['unknown'];
+
+        // Update navbar attention indicator
+        const indicator = document.getElementById('attention-indicator');
+        const dot = document.getElementById('attention-dot');
+        const label = document.getElementById('attention-label');
+
+        if (indicator) indicator.style.display = 'flex';
+        if (dot) dot.style.background = config.dotColor;
+        if (label) {
+            label.textContent = `${config.emoji} (${(prediction.confidence * 100).toFixed(0)}%)`;
+            label.style.color = config.color;
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════
     //  SESSION MANAGEMENT
     // ═══════════════════════════════════════════════════════════
 
@@ -538,6 +623,7 @@ class BehaviorTracker {
         // Clean up intervals
         clearInterval(this.batchSenderInterval);
         clearInterval(this.dashboardInterval);
+        clearInterval(this.predictionInterval);
 
         console.log(`🧠 Session ${this.sessionId} ended. Total events: ${this.totalEventsSent}`);
     }

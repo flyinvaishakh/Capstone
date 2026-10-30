@@ -1,0 +1,104 @@
+{#
+  index.html — Landing page for NeuroLearn.
+
+  This is the first page users see. It explains what NeuroLearn is
+  and encourages them to start learning.
+
+  "extends base.html" means this page INHERITS everything from
+  base.html (navbar, footer, styles) and only defines the content block.
+#}
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<!-- ========== HERO SECTION ========== -->
+<!-- The "hero" is the big, eye-catching section at the top of a landing page -->
+<section class="hero" id="hero-section">
+    <div class="hero-bg-effects">
+        <div class="hero-orb hero-orb-1"></div>
+        <div class="hero-orb hero-orb-2"></div>
+        <div class="hero-orb hero-orb-3"></div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-badge">
+            <span class="badge-icon">✨</span>
+            <span>AI-Powered Adaptive Learning</span>
+        </div>
+        <h1 class="hero-title">
+            Learn Smarter with
+            <span class="gradient-text">NeuroLearn</span>
+        </h1>
+        <p class="hero-subtitle">
+            An intelligent learning system that monitors your engagement in real-time
+            and adapts content to keep you focused, motivated, and learning effectively.
+        </p>
+        <div class="hero-actions">
+            <a href="/courses" class="btn btn-primary btn-lg" id="hero-cta">
+                <span>Start Learning</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ========== FEATURES SECTION ========== -->
+<section class="features" id="features-section">
+    <div class="section-container">
+        <h2 class="section-title">How NeuroLearn Works</h2>
+        <p class="section-subtitle">Our AI-powered system uses four key technologies to personalize your learning experience</p>
+
+        <div class="features-grid">
+            <div class="feature-card" id="feature-tracking">
+                <div class="feature-icon">👁️</div>
+                <h3>Behavior Tracking</h3>
+                <p>We monitor your scrolling, mouse movement, reading time, and interaction patterns to understand your engagement level.</p>
+            </div>
+
+            <div class="feature-card" id="feature-ml">
+                <div class="feature-icon">🤖</div>
+                <h3>ML Attention Detection</h3>
+                <p>Our machine learning model analyzes your behavior patterns in real-time to detect signs of attention drift or cognitive overload.</p>
+            </div>
+
+            <div class="feature-card" id="feature-adapt">
+                <div class="feature-icon">🔄</div>
+                <h3>Dynamic Adaptation</h3>
+                <p>Content automatically adapts — lessons get chunked, summaries appear, quizzes pop up, and video speed adjusts based on your state.</p>
+            </div>
+
+            <div class="feature-card" id="feature-privacy">
+                <div class="feature-icon">🔒</div>
+                <h3>Privacy First</h3>
+                <p>All data is anonymized and processed locally. We minimize storage of sensitive information and give you full control over your data.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========== STATS SECTION ========== -->
+<section class="stats-section" id="stats-section">
+    <div class="section-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-engagement">40%</div>
+                <div class="stat-label">Higher Engagement</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-completion">3x</div>
+                <div class="stat-label">Completion Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-retention">60%</div>
+                <div class="stat-label">Better Retention</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-privacy">100%</div>
+                <div class="stat-label">Privacy Compliant</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

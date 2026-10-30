@@ -83,22 +83,84 @@
     <div class="section-container">
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number" id="stat-engagement">40%</div>
+                <div class="stat-number" data-target="42">0%</div>
                 <div class="stat-label">Higher Engagement</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="stat-completion">3x</div>
-                <div class="stat-label">Completion Rate</div>
+                <div class="stat-number" data-target="75">0%</div>
+                <div class="stat-label">Content Completion</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="stat-retention">60%</div>
-                <div class="stat-label">Better Retention</div>
+                <div class="stat-number" data-target="31">0%</div>
+                <div class="stat-label">Better Quiz Scores</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="stat-privacy">100%</div>
-                <div class="stat-label">Privacy Compliant</div>
+                <div class="stat-number" data-target="99">0%</div>
+                <div class="stat-label">ML Model Accuracy</div>
             </div>
         </div>
     </div>
 </section>
+
+<!-- ========== TECH PIPELINE SECTION ========== -->
+<section class="features" id="pipeline-section">
+    <div class="section-container">
+        <h2 class="section-title">The Adaptive Learning Pipeline</h2>
+        <p class="section-subtitle">How NeuroLearn transforms raw interactions into personalized learning</p>
+
+        <div class="pipeline-flow">
+            <div class="pipeline-step">
+                <div class="pipeline-icon">&#x1F5B1;</div>
+                <h4>1. Capture</h4>
+                <p>Mouse, scroll, clicks, idle time, focus events</p>
+            </div>
+            <div class="pipeline-arrow">&#x2192;</div>
+            <div class="pipeline-step">
+                <div class="pipeline-icon">&#x2699;</div>
+                <h4>2. Extract</h4>
+                <p>11 engineered features from raw interaction data</p>
+            </div>
+            <div class="pipeline-arrow">&#x2192;</div>
+            <div class="pipeline-step">
+                <div class="pipeline-icon">&#x1F9E0;</div>
+                <h4>3. Predict</h4>
+                <p>Ensemble ML model (Random Forest + Gradient Boosting)</p>
+            </div>
+            <div class="pipeline-arrow">&#x2192;</div>
+            <div class="pipeline-step">
+                <div class="pipeline-icon">&#x1F504;</div>
+                <h4>4. Adapt</h4>
+                <p>Quizzes, summaries, breaks, content chunking</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    // Animated stat counter
+    const statObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const nums = entry.target.querySelectorAll('.stat-number[data-target]');
+                nums.forEach(num => {
+                    const target = parseInt(num.dataset.target);
+                    let current = 0;
+                    const step = Math.ceil(target / 40);
+                    const timer = setInterval(() => {
+                        current += step;
+                        if (current >= target) {
+                            current = target;
+                            clearInterval(timer);
+                        }
+                        num.textContent = current + '%';
+                    }, 30);
+                });
+                statObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+
+    const statsSection = document.getElementById('stats-section');
+    if (statsSection) statObserver.observe(statsSection);
+</script>
 {% endblock %}

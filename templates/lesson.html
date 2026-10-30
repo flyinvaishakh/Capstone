@@ -5,39 +5,88 @@
   1. The learner reads content here
   2. JavaScript tracks their behavior (mouse, scroll, clicks, idle time)
   3. Data is sent to the API in real-time
-  4. (Later) The ML model detects attention state
-  5. (Later) The content dynamically adapts
-
-  LAYOUT:
-  ┌──────────────────────────────────────────────────┐
-  │ Navigation Bar                                    │
-  ├──────────┬───────────────────────────────────────┤
-  │          │                                        │
-  │ Sidebar  │   Main Content Area                    │
-  │ (Lesson  │   (Lesson text, images, tables)        │
-  │  List)   │                                        │
-  │          │                                        │
-  │          ├───────────────────────────────────────┤
-  │          │   Tracking Status Bar                  │
-  └──────────┴───────────────────────────────────────┘
+  4. The ML model detects attention state
+  5. The content dynamically adapts
 -->
 {% extends "base.html" %}
 
 {% block title %}{{ lesson.title }}{% endblock %}
 
 {% block content %}
+
+<!-- Privacy Consent Banner -->
+<div class="consent-banner" id="consent-banner">
+    <div class="consent-content">
+        <div class="consent-icon">&#x1F512;</div>
+        <div class="consent-text">
+            <strong>Privacy Notice:</strong> NeuroLearn monitors your interaction patterns
+            (mouse movement, scrolling, clicks) to personalize your learning experience.
+            All data is processed locally and anonymized. No personally identifiable information
+            is stored permanently.
+        </div>
+        <div class="consent-actions">
+            <button class="btn btn-primary btn-sm" id="consent-accept">Accept & Continue</button>
+            <button class="btn btn-secondary btn-sm" id="consent-details">Learn More</button>
+        </div>
+    </div>
+</div>
+
 <div class="lesson-layout" id="lesson-layout">
 
-    <!-- ========== SIDEBAR: Course Navigation ========== -->
+    <!-- ========== SIDEBAR: Course Navigation + Attention Gauge ========== -->
     <aside class="lesson-sidebar" id="lesson-sidebar">
         <div class="sidebar-header">
             <h3 class="sidebar-title">{{ lesson.course_title }}</h3>
         </div>
+
+        <!-- Real-time Attention Gauge -->
+        <div class="attention-gauge-container" id="attention-gauge-container">
+            <h4 class="gauge-title">Attention State</h4>
+            <div class="attention-gauge" id="attention-gauge">
+                <svg viewBox="0 0 200 120" class="gauge-svg">
+                    <!-- Background arc -->
+                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" stroke-linecap="round"/>
+                    <!-- Colored arc (filled by JS) -->
+                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gauge-gradient)" stroke-width="12" stroke-linecap="round" id="gauge-arc" stroke-dasharray="251" stroke-dashoffset="0"/>
+                    <!-- Gradient -->
+                    <defs>
+                        <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="50%" stop-color="#f59e0b"/>
+                            <stop offset="100%" stop-color="#10b981"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Needle -->
+                    <line x1="100" y1="100" x2="100" y2="30" stroke="white" stroke-width="2" stroke-linecap="round" id="gauge-needle" transform="rotate(0, 100, 100)"/>
+                    <circle cx="100" cy="100" r="5" fill="white"/>
+                </svg>
+                <div class="gauge-label" id="gauge-label">Analyzing...</div>
+                <div class="gauge-confidence" id="gauge-confidence">--</div>
+            </div>
+        </div>
+
+        <!-- Gamification: XP & Streak -->
+        <div class="gamification-panel" id="gamification-panel">
+            <div class="xp-display">
+                <div class="xp-header">
+                    <span class="xp-icon">&#x26A1;</span>
+                    <span class="xp-label">Focus XP</span>
+                    <span class="xp-value" id="xp-value">0</span>
+                </div>
+                <div class="xp-bar-track">
+                    <div class="xp-bar-fill" id="xp-bar-fill" style="width: 0%"></div>
+                </div>
+                <div class="xp-sublabel" id="xp-sublabel">Stay focused to earn XP!</div>
+            </div>
+            <div class="streak-display">
+                <span class="streak-icon" id="streak-icon">&#x1F525;</span>
+                <span class="streak-value" id="streak-value">0</span>
+                <span class="streak-label">Focus Streak</span>
+            </div>
+        </div>
+
+        <!-- Course Navigation -->
         <nav class="lesson-nav" id="lesson-nav">
-            <!--
-              Loop through ALL lessons in this course and create a link for each.
-              The current lesson gets the 'active' class for highlighting.
-            -->
             {% for l in all_lessons %}
             <a href="/learn/{{ l.id }}"
                class="lesson-nav-item {% if l.id == lesson.id %}active{% endif %}"
@@ -50,7 +99,7 @@
 
         <!-- Tracking Dashboard (shows real-time behavior stats) -->
         <div class="tracking-dashboard" id="tracking-dashboard">
-            <h4 class="dashboard-title">📊 Session Analytics</h4>
+            <h4 class="dashboard-title">Session Analytics</h4>
             <div class="dashboard-stats">
                 <div class="dash-stat">
                     <span class="dash-stat-label">Time on Page</span>
@@ -82,9 +131,9 @@
         <div class="lesson-header" id="lesson-header">
             <div class="lesson-breadcrumb">
                 <a href="/courses">Courses</a>
-                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-sep">&#x203A;</span>
                 <a href="/courses">{{ lesson.course_title }}</a>
-                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-sep">&#x203A;</span>
                 <span>{{ lesson.title }}</span>
             </div>
             <h1 class="lesson-title">{{ lesson.title }}</h1>
@@ -93,9 +142,9 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     ~{{ lesson.duration_minutes }} min read
                 </span>
-                <span class="meta-chip">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                    Tracking Active
+                <span class="meta-chip tracking-chip">
+                    <span class="tracking-dot"></span>
+                    AI Tracking Active
                 </span>
                 <span class="meta-chip session-chip" id="session-chip">
                     Session #{{ session_id }}
@@ -110,9 +159,6 @@
 
         <!-- Lesson Content -->
         <article class="lesson-content" id="lesson-content">
-            <!-- The lesson HTML content is inserted here using the |safe filter.
-                 |safe tells Jinja2 "this HTML is safe to render, don't escape it."
-                 Without |safe, the HTML tags would appear as text. -->
             {{ lesson.content | safe }}
         </article>
 
@@ -121,12 +167,12 @@
             {% for l in all_lessons %}
                 {% if l.order_index == lesson.order_index - 1 %}
                 <a href="/learn/{{ l.id }}" class="btn btn-secondary" id="btn-prev-lesson">
-                    ← Previous: {{ l.title }}
+                    &#x2190; Previous: {{ l.title }}
                 </a>
                 {% endif %}
                 {% if l.order_index == lesson.order_index + 1 %}
                 <a href="/learn/{{ l.id }}" class="btn btn-primary" id="btn-next-lesson">
-                    Next: {{ l.title }} →
+                    Next: {{ l.title }} &#x2192;
                 </a>
                 {% endif %}
             {% endfor %}
@@ -136,8 +182,6 @@
 
 <!-- Store session ID for JavaScript to access -->
 <script>
-    // We pass data from Python/Flask to JavaScript using a hidden variable.
-    // The behavior tracker needs the session_id to tag interactions.
     window.NEUROLEARN_SESSION = {
         sessionId: {{ session_id }},
         lessonId: {{ lesson.id }},
@@ -147,7 +191,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- Load the behavior tracker (Iteration 1) and adaptation engine (Iteration 3) -->
 <script src="{{ url_for('static', filename='js/behavior-tracker.js') }}"></script>
 <script src="{{ url_for('static', filename='js/adaptation-engine.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>

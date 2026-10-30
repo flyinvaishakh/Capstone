@@ -320,7 +320,9 @@ def model_info():
         'accuracy': model.accuracy,
         'feature_importances': model.feature_importances,
         'class_report': model.class_report,
-        'n_trees': model.n_trees,
-        'max_depth': model.max_depth,
+        'confusion_matrix': model.confusion_mat,
+        'cv_scores': model.cv_scores.tolist() if model.cv_scores is not None else [],
+        'n_trees': 100,
+        'max_depth': 12,
     })
 

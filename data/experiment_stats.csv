@@ -1,0 +1,7 @@
+metric,control_mean,control_std,treatment_mean,treatment_std,improvement_pct,p_value,significant
+session_duration,12.71,4.6,18.01,6.0,41.7,0.0001,True
+content_completion,44.3,20.17,77.63,16.33,75.2,0.0001,True
+interaction_rate,8.21,3.4,13.81,4.19,68.1,0.0001,True
+quiz_score,54.95,13.8,72.2,11.31,31.4,0.0001,True
+return_rate,0.36,0.48,0.58,0.5,61.1,0.019,True
+attention_sustained,6.31,3.06,10.8,3.51,71.1,0.0001,True

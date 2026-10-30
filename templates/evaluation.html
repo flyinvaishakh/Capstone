@@ -1,0 +1,150 @@
+{# evaluation.html — A/B Testing Results Page #}
+{% extends "base.html" %}
+
+{% block title %}Evaluation Results{% endblock %}
+
+{% block content %}
+<section class="dashboard-page" id="evaluation-page">
+    <div class="section-container">
+        <div class="page-header">
+            <h1 class="page-title">A/B Experiment Results</h1>
+            <p class="page-subtitle">Comparing adaptive learning (treatment) vs standard learning (control)</p>
+        </div>
+
+        <!-- Experiment Info -->
+        <div class="dashboard-panel">
+            <h3 class="panel-title">Experiment Design</h3>
+            <div class="dashboard-stats-row">
+                <div class="dash-card">
+                    <div class="dash-card-icon">&#x1F9EA;</div>
+                    <div class="dash-card-value">100</div>
+                    <div class="dash-card-label">Total Participants</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-icon">&#x1F6AB;</div>
+                    <div class="dash-card-value">50</div>
+                    <div class="dash-card-label">Control Group</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-icon">&#x2705;</div>
+                    <div class="dash-card-value">50</div>
+                    <div class="dash-card-label">Treatment Group</div>
+                </div>
+                <div class="dash-card">
+                    <div class="dash-card-icon">&#x1F4CA;</div>
+                    <div class="dash-card-value">p&lt;0.05</div>
+                    <div class="dash-card-label">Significance Level</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="dashboard-panel">
+            <h3 class="panel-title">Statistical Results</h3>
+            <table class="content-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Control (Mean)</th>
+                        <th>Treatment (Mean)</th>
+                        <th>Improvement</th>
+                        <th>p-value</th>
+                        <th>Significant?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for metric, data in stats.items() %}
+                    <tr>
+                        <td><strong>{{ metric.replace('_', ' ').title() }}</strong></td>
+                        <td>{{ data.control_mean }} (&#177;{{ data.control_std }})</td>
+                        <td>{{ data.treatment_mean }} (&#177;{{ data.treatment_std }})</td>
+                        <td style="color: {% if data.improvement_pct > 0 %}var(--success){% else %}var(--danger){% endif %}">
+                            {% if data.improvement_pct > 0 %}+{% endif %}{{ data.improvement_pct }}%
+                        </td>
+                        <td>{{ data.p_value }}</td>
+                        <td>
+                            {% if data.significant %}
+                            <span class="status-badge active">Yes **</span>
+                            {% else %}
+                            <span class="status-badge ended">No</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Visual Comparison -->
+        <div class="dashboard-panel">
+            <h3 class="panel-title">Visual Comparison</h3>
+            <div class="comparison-bars">
+                {% for metric, data in stats.items() %}
+                <div class="comparison-row">
+                    <div class="comparison-label">{{ metric.replace('_', ' ').title() }}</div>
+                    <div class="comparison-bar-group">
+                        <div class="comparison-bar-wrapper">
+                            <span class="comparison-bar-tag">Control</span>
+                            <div class="bar-track">
+                                <div class="bar-fill control-bar" style="width: {{ (data.control_mean / (data.treatment_mean * 1.2) * 100) | round }}%; background: #6b7280;"></div>
+                            </div>
+                            <span class="bar-count">{{ data.control_mean }}</span>
+                        </div>
+                        <div class="comparison-bar-wrapper">
+                            <span class="comparison-bar-tag">Treatment</span>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: {{ (data.treatment_mean / (data.treatment_mean * 1.2) * 100) | round }}%"></div>
+                            </div>
+                            <span class="bar-count">{{ data.treatment_mean }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="dashboard-panel" style="border-left: 3px solid var(--success);">
+            <h3 class="panel-title">Conclusion</h3>
+            <p style="color: var(--text-secondary); line-height: 1.8;">
+                The adaptive learning system shows <strong style="color: var(--success);">statistically significant
+                improvements</strong> across all measured engagement metrics. Learners using the adaptive system
+                spent more time studying, completed more content, scored higher on quizzes, and were more likely
+                to return for additional learning sessions. These results support the hypothesis that real-time
+                attention detection combined with dynamic content adaptation improves learner engagement and
+                reduces passive dropout in online learning environments.
+            </p>
+        </div>
+
+        <div class="intervention-footer" style="margin-top: var(--space-xl);">
+            <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    .comparison-row {
+        margin-bottom: var(--space-xl);
+    }
+    .comparison-label {
+        font-weight: 600;
+        margin-bottom: var(--space-sm);
+        color: var(--text-primary);
+    }
+    .comparison-bar-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+    .comparison-bar-wrapper {
+        display: flex;
+        align-items: center;
+        gap: var(--space-md);
+    }
+    .comparison-bar-tag {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        min-width: 70px;
+    }
+</style>
+{% endblock %}

@@ -148,3 +148,20 @@ def engagement_analytics():
         'sessions': [dict(s) for s in sessions],
         'event_distribution': {row['event_type']: row['count'] for row in event_dist},
     })
+
+
+@dashboard_bp.route('/evaluation')
+def evaluation_page():
+    """
+    Show A/B experiment results.
+
+    Runs the simulated experiment and displays results comparing
+    the control group (no adaptations) vs treatment group (with adaptations).
+    """
+    from evaluation.experiment import ExperimentFramework
+
+    framework = ExperimentFramework()
+    results = framework.generate_simulated_results(n_per_group=50)
+    stats = framework.calculate_statistics(results)
+
+    return render_template('evaluation.html', stats=stats)

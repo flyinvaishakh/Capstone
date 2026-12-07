@@ -1,29 +1,26 @@
-# Python
+# Node / MERN
+node_modules/
+client/dist/
+server/.env
+.env
+npm-debug.log*
+
+# Python ML training pipeline
 __pycache__/
 *.py[cod]
 *.pyo
-*.egg-info/
-dist/
-build/
-*.egg
-
-# Database
-data/*.db
-
-# Virtual environment
 venv/
 .venv/
 env/
 
-# IDE
+# Database
+data/*.db
+
+# IDE / OS
 .vscode/
 .idea/
 *.swp
 *.swo
-
-# OS
 .DS_Store
 Thumbs.db
-
-# Misc
 *.log

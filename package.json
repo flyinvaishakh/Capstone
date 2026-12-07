@@ -1,0 +1,20 @@
+{
+  "name": "neurolearn-mern",
+  "version": "2.0.0",
+  "description": "NeuroLearn — AI-Powered Adaptive Learning Platform (MERN Stack)",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n API,WEB -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "node server/server.js",
+    "seed": "node server/scripts/seed.js",
+    "export-model": "python ml/export_model.py",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
